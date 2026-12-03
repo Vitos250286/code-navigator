@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Код-Навигатор</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #0a0f21; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
-    #unity-canvas { width: 100vw; height: 100vh; display: block; background: #0a0f21; }
+    html, body { margin: 0; height: 100%; background: #0a0f21; overflow: hidden; overscroll-behavior: none; font-family: "Segoe UI", Arial, sans-serif; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #0a0f21; }
     #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; color: #5ad9ff; }
     #loader h1 { margin: 0; font-size: clamp(32px, 6vw, 72px); letter-spacing: 2px; }
     #loader p { margin: 0; color: #c7d6f2; font-size: 18px; }
     #bar { width: min(420px, 70vw); height: 14px; border-radius: 7px; background: #1d2742; overflow: hidden; }
     #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #2fb36a, #5ad9ff); transition: width .2s; }
     #error { color: #ff8a7a; max-width: 80vw; text-align: center; display: none; }
+    /* На телефонах 100vh больше видимой области (туда входит место под панелями браузера) — низ игры уходил за экран */
+    body { height: 100dvh; }
   </style>
 </head>
 <body>
@@ -24,6 +26,15 @@
     <div id="error"></div>
   </div>
   <script>
+    // Подгоняем высоту под реально видимую часть экрана (для браузеров без поддержки dvh)
+    function fitToVisible() {
+      var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.height = h + "px";
+      document.body.style.height = h + "px";
+    }
+    fitToVisible();
+    window.addEventListener("resize", fitToVisible);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fitToVisible);
     var canvas = document.querySelector("#unity-canvas");
     var buildUrl = "Build";
     var config = {
