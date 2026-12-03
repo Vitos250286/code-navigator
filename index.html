@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Код-Навигатор</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0a0f21; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
+    #unity-canvas { width: 100vw; height: 100vh; display: block; background: #0a0f21; }
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; color: #5ad9ff; }
+    #loader h1 { margin: 0; font-size: clamp(32px, 6vw, 72px); letter-spacing: 2px; }
+    #loader p { margin: 0; color: #c7d6f2; font-size: 18px; }
+    #bar { width: min(420px, 70vw); height: 14px; border-radius: 7px; background: #1d2742; overflow: hidden; }
+    #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #2fb36a, #5ad9ff); transition: width .2s; }
+    #error { color: #ff8a7a; max-width: 80vw; text-align: center; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader">
+    <h1>КОД-НАВИГАТОР</h1>
+    <p>Загрузка станции…</p>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="error"></div>
+  </div>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var buildUrl = "Build";
+    var config = {
+      dataUrl: buildUrl + "/CodeNavigator_HTML5.data",
+      frameworkUrl: buildUrl + "/CodeNavigator_HTML5.framework.js",
+      codeUrl: buildUrl + "/CodeNavigator_HTML5.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "Код-Навигатор",
+      productVersion: "1.0",
+    };
+    // Браузер не даёт WebGL-игре загрузиться с диска (file://) — объясняем, как запустить правильно
+    if (location.protocol === "file:") {
+      document.querySelector("#bar").style.display = "none";
+      document.querySelector("#loader p").innerHTML =
+        "Игру нельзя открыть двойным щелчком по index.html — браузер блокирует загрузку с диска.<br><br>" +
+        "Запустите файл <b>start.bat</b> из этой же папки: он откроет игру по адресу http://localhost:8000<br>" +
+        "или разместите папку на любом веб-хостинге.";
+      throw new Error("Откройте игру через start.bat");
+    }
+    var script = document.createElement("script");
+    script.src = buildUrl + "/CodeNavigator_HTML5.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.querySelector("#fill").style.width = (100 * p) + "%";
+      }).then(function () {
+        document.querySelector("#loader").style.display = "none";
+        canvas.focus();
+      }).catch(function (message) {
+        var e = document.querySelector("#error");
+        e.style.display = "block";
+        e.textContent = "Не удалось запустить игру: " + message;
+      });
+    };
+    script.onerror = function () {
+      var e = document.querySelector("#error");
+      e.style.display = "block";
+      e.textContent = "Файлы игры не найдены. Запустите игру через start.bat или разместите папку на веб-сервере.";
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
